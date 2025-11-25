@@ -32,6 +32,12 @@ public:
     QString storagePath() const;
     void setStoragePath(const QString &path);
 
+    // Lab-Zeal: Multi-path API
+    void addStoragePath(const QString &path);
+    void clearStoragePaths();
+    QString docsetSourcePath(const QString &name) const;
+    bool isSystemDocset(const QString &name) const;
+
     bool isFuzzySearchEnabled() const;
     void setFuzzySearchEnabled(bool enabled);
 
@@ -51,6 +57,11 @@ public:
     void search(const QString &query);
     const QList<SearchResult> &queryResults();
 
+    // NEW
+    void addStoragePath(const QString &path);
+    void loadFromAllPaths();
+    QString docsetSourcePath(const QString &name);
+
 signals:
     void docsetLoaded(const QString &name);
     void docsetAboutToBeUnloaded(const QString &name);
@@ -66,6 +77,9 @@ private:
     QAbstractItemModel *m_model = nullptr;
 
     QString m_storagePath;
+    // NEW
+    QStringList m_storagePaths;  // (user + system)
+    QMap<QString, QString> m_docsetSources;  // docset name -> source path
     bool m_isFuzzySearchEnabled = false;
 
     QThread *m_thread = nullptr;

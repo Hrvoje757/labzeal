@@ -100,6 +100,11 @@ public:
     // Other
     QString docsetPath;
 
+    // Other NEU
+    QString userDocsetPath;     // ~/.local/share/Zeal/Zeal/docset
+    QString systemDocsetPath;   // /usr/share/lab-zeal/docsets
+    bool preferNewerVersion     // If the same docset exists in both places 
+
     // State
     QByteArray windowGeometry;
     QByteArray verticalSplitterGeometry;

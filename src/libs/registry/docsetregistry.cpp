@@ -141,6 +141,9 @@ void DocsetRegistry::loadDocset(const QString &path)
 
     m_docsets[name] = docset;
 
+    // Lab-Zeal: Track docset source
+    m_docsetSources[name] = path;
+
     emit docsetLoaded(name);
 }
 
@@ -248,5 +251,33 @@ void DocsetRegistry::addDocsetsFromFolder(const QString &path)
             loadDocset(subdir.filePath());
         else
             addDocsetsFromFolder(subdir.filePath());
+    }
+
+    // Lab-Zeal: Multi-path support implementation
+    void DocsetRegistry::addStoragePath(const QString &path)
+    {
+        if (!m_storagePaths.contains(path) && !path.isEmpty()) {
+            m_storagePaths.append(path);
+            addDocsetsFromFolder(path);
+        }
+    }
+
+    void DocsetRegistry::clearStoragePaths()
+    {
+        m_storagePaths.clear();
+        m_docsetSources.clear();
+        unloadAllDocsets();
+    }
+
+    QString DocsetRegistry::docsetSourcePath(const QString &name) const
+    {
+        return m_docsetSources.value(name);
+    }
+
+    bool DocsetRegistry::isSystemDocset(const QString &name) const
+    {
+        QString sourcePath = docsetSourcePath(name);
+        return sourcePath.startsWith(QStringLiteral("/usr/share")) ||
+        sourcePath.startsWith(QStringLiteral("/usr/local/share"));
     }
 }

@@ -194,6 +194,17 @@ void Settings::load()
         docsetPath = QStringLiteral("docsets");
 #endif
     }
+
+    // Lab-Zeal: Load dual-path settings
+    userDocsetPath = settings->value(QStringLiteral("user_path"), docsetPath).toString();
+    systemDocsetPath = settings->value(QStringLiteral("system_path"),
+                                       QStringLiteral("/usr/share/lab-zeal/docsets")).toString();
+    preferNewerVersion = settings->value(QStringLiteral("prefer_newer_version"), false).toBool();
+
+                                       // Migrate old config
+    if (userDocsetPath.isEmpty() && !docsetPath.isEmpty()) {
+        userDocsetPath = docsetPath;
+        }
     settings->endGroup();
 
     // Create the docset storage directory if it doesn't exist.
@@ -277,6 +288,10 @@ void Settings::save()
 
     settings->beginGroup(GroupDocsets);
     settings->setValue(QStringLiteral("path"), docsetPath);
+    // Lab-Zeal: Save dual-path settings
+    settings->setValue(QStringLiteral("user_path"), userDocsetPath);
+    settings->setValue(QStringLiteral("system_path"), systemDocsetPath);
+    settings->setValue(QStringLiteral("prefer_newer_version"), preferNewerVersion);
     settings->endGroup();
 
     settings->beginGroup(GroupState);

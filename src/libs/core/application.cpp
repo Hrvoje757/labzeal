@@ -241,7 +241,24 @@ void Application::checkForUpdates(bool quiet)
 
 void Application::applySettings()
 {
-    m_docsetRegistry->setStoragePath(m_settings->docsetPath);
+    // m_docsetRegistry->setStoragePath(m_settings->docsetPath);
+    // Lab-Zeal: Load docsets from multiple paths
+    m_docsetRegistry->clearStoragePaths();
+
+    // System docsets (read-only, higher priority)
+    if (QDir(m_settings->systemDocsetPath).exists()) {
+        m_docsetRegistry->addStoragePath(m_settings->systemDocsetPath);
+    }
+
+    // User docsets
+    if (QDir(m_settings->userDocsetPath).exists()) {
+        m_docsetRegistry->addStoragePath(m_settings->userDocsetPath);
+    }
+
+    // Fallback to legacy path if new paths are empty
+    if (m_settings->userDocsetPath.isEmpty() && !m_settings->docsetPath.isEmpty()) {
+        m_docsetRegistry->setStoragePath(m_settings->docsetPath);
+    }
     m_docsetRegistry->setFuzzySearchEnabled(m_settings->isFuzzySearchEnabled);
 
     // HTTP Proxy Settings
